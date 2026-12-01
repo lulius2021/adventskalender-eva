@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventskalender für Eva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+/* VOICE: ruhig, warm, erwachsen – ein Geschenk, das man gern öffnet
+   IDEA: ein verschneites Alpendorf zur blauen Stunde, in dem 24 Türchen versteckt sind
+   PICTURE: die Szene selbst – Gipfel, Wald, Seilbahn, Viadukt, Dorf mit warmen Fenstern
+   COLOUR and TYPE: Nachtblau, Schneeweiß, warmes Fensterlicht, Gold; Cormorant Garamond + Nunito Sans
+   LAYOUT: Titel, Rätselkarte, darunter breit die Szene (auf dem Handy seitlich wischbar) */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e9eef4,#0e1626);--ink:light-dark(#1c2738,#eef2f7);--panel:light-dark(#ffffff,#18223a);--muted:light-dark(#5a6a80,#a9b6c9);
+ --gold:#c9a24a;--gold2:#f0d78c;--red:#a5372b;--pine:#2f5d4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(20px,3.5vw,40px) max(4vw,12px) 40px}
+h1{font:600 clamp(36px,6vw,52px)/1.05 "Cormorant Garamond",serif;margin:0 0 4px}
+.sub{margin:0 0 18px;color:var(--muted);max-width:62ch}
+.riddle{background:var(--panel);border-radius:14px;padding:18px 22px;box-shadow:0 10px 30px -18px #0007;margin-bottom:16px;border-left:4px solid var(--gold)}
+.rhead{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:baseline}
+.rday{font:600 26px/1.15 "Cormorant Garamond",serif;margin:0}
+.count{font-size:14px;color:var(--muted);white-space:nowrap}
+.rtext{font:500 21px/1.45 "Cormorant Garamond",serif;margin:10px 0 4px;white-space:pre-line}
+.msg{min-height:1.5em;margin:6px 0 0;font-size:15px;font-weight:700;color:var(--red)}
+:root[data-theme=dark] .msg{color:#f0a493}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .msg{color:#f0a493}}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row:empty{display:none}
+.chip,.hintb{border:1.5px solid var(--gold);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;font:700 14px "Nunito Sans";cursor:pointer}
+.chip[aria-pressed=true]{background:var(--gold);color:#22180a}
+.hintb{background:var(--pine);border-color:var(--pine);color:#fff}
+.chip:focus-visible,.hintb:focus-visible,.close:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mapbox{overflow-x:auto;border-radius:14px;box-shadow:0 18px 50px -22px #000a;background:#0f1d36}
+.map{display:block;width:100%;min-width:900px;height:auto}
+.pl{cursor:pointer;transition:filter .2s}
+.pl:hover,.pl:focus-visible{filter:brightness(1.18) drop-shadow(0 0 6px #ffe7a8aa)}
+.pl:focus{outline:none}
+.hit{fill:transparent}
+.lab{font:700 11px "Nunito Sans",sans-serif;fill:#fff;stroke:#13213a;stroke-width:3px;paint-order:stroke;letter-spacing:.02em;pointer-events:none;opacity:0;transition:opacity .6s}
+.showlab .lab{opacity:1}
+.pl.wrong{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.door{pointer-events:none}
+.door.pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.4);transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{transform:scale(0)}}
+.glow{opacity:0;pointer-events:none}
+.glow.on{animation:gl 1.6s ease-in-out 3}
+@keyframes gl{50%{opacity:.8}}
+.note{font-size:14px;color:var(--muted);margin:10px 2px 0}
+.preview{display:none;background:var(--red);color:#fff;border-radius:8px;padding:8px 12px;margin:0 0 14px;font-size:15px}
+.isPreview .preview{display:block}
+/* Karte */
+.veil{position:fixed;inset:0;background:#05091299;backdrop-filter:blur(3px);display:none;place-items:center;padding:16px;z-index:9}
+.veil.show{display:grid}
+.card{background:#fdfaf3;color:#28211a;max-width:470px;width:100%;border-radius:12px;padding:26px 26px 22px;box-shadow:0 30px 80px #000b;animation:pop2 .5s cubic-bezier(.2,.9,.3,1.15);max-height:92vh;overflow:auto}
+@keyframes pop2{from{transform:translateY(24px);opacity:0}}
+.kind{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;color:#7a5a16;background:#f3e6c2;border-radius:999px;padding:3px 10px;margin:0 0 10px}
+.card .d{font-size:14px;color:#7d7266;margin:0 0 2px}
+.card h2{font:600 34px/1.1 "Cormorant Garamond",serif;margin:0 0 12px;text-wrap:balance}
+.card p.tx{margin:0 0 16px;font-size:18px;white-space:pre-line}
+.ticket{border:2px dashed #c9a24a;border-radius:10px;padding:18px;margin:0 0 16px;background:#fff8e6}
+.ticket h2{margin-bottom:8px}
+.ticket .tx{margin-bottom:10px!important}
+.ticket small{display:block;font-size:13px;color:#7d7266}
+.song{display:flex;gap:14px;align-items:center;background:#1f2a24;color:#fff;border-radius:10px;padding:14px;margin:0 0 14px}
+.disc{flex:none;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#c9a24a 0 18%,#111 19% 100%);box-shadow:inset 0 0 0 6px #222}
+.song b{display:block;font-size:17px}.song span{font-size:14px;opacity:.8}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;background:#1db954;color:#06210f;font-weight:700;text-decoration:none;margin:0 0 16px}
+.card img{width:100%;border-radius:8px;margin:0 0 16px;display:block}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.close{background:#1c2738;color:#fff;border:0;border-radius:999px;font:700 15px "Nunito Sans";padding:12px 22px;min-height:44px;cursor:pointer}
+.sign{font:600 24px "Cormorant Garamond",serif}
+@media(prefers-reduced-motion:reduce){.pl.wrong,.door.pop,.card,.glow.on{animation:none}.glow.on{opacity:.6}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <p class="preview">Vorschau-Modus: alle Rätsel freigeschaltet. Eva bekommt den Link ohne „#vorschau“.</p>
+ <h1>Ein Winter in den Bergen</h1>
+ <p class="sub">Irgendwo in diesem Dorf sind 24 Türchen versteckt. Jeden Morgen gibt es ein Rätsel. Finde den Ort, tipp darauf – und das Türchen geht auf.</p>
+ <section class="riddle" aria-live="polite">
+  <div class="rhead"><p class="rday" id="rday"></p><span class="count" id="count"></span></div>
+  <p class="rtext" id="rtext"></p>
+  <p class="msg" id="msg"></p>
+  <div class="row"><button class="hintb" id="hintb" hidden>Tipp anzeigen</button></div>
+  <div class="row" id="open"></div>
+ </section>
+ <div class="mapbox"><svg class="map" id="map" viewBox="0 0 1000 720" role="group" aria-label="Verschneites Bergdorf"></svg></div>
+ <p class="note">Auf dem Handy: Bild zur Seite wischen. Kleiner Tipp: Lies das Rätsel zweimal.</p>
+</div>
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="ct">
+ <div class="card" id="card"></div>
+</div>
+<script>
+{
+/* k: brief | gutschein | song | aufgabe */
+const DAYS=[
+ {p:"baeckerei",r:"Mein Tag beginnt, wenn deiner noch schläft.\nWas ich mache, ist morgens am besten – und abends schon von gestern.",k:"brief",t:"Los geht's",m:"Willkommen in deinem Winterdorf. 24 Rätsel, 24 Türchen – dahinter Briefe, Gutscheine, Songs und kleine Aufgaben.\nDas erste hast du schon gefunden. Du bist gut darin."},
+ {p:"kirche",r:"Auf meinem Kopf sitzt etwas, das man sonst nur aus der Küche kennt.\nIch rufe das ganze Dorf, ohne ein Wort zu sagen.",k:"gutschein",t:"Frühstück ans Bett",m:"Ein Morgen, an dem du einfach liegen bleibst. Ich mach Frühstück, Kaffee so wie du ihn magst.\nDu sagst, wann."},
+ {p:"bergsee",r:"Im Sommer bin ich ein Spiegel für die Gipfel.\nIm Dezember werde ich blind – dafür kann man dann über mich laufen.",k:"song",t:"Song des Tages",song:"Lieblingsmensch",artist:"Namika",m:"Weil der Titel einfach stimmt."},
+ {p:"bruecke",r:"Ich habe ein Dach, bin aber kein Haus.\nIch stehe über etwas, das niemals stehen bleibt.",k:"aufgabe",t:"Foto-Tausch",m:"Schick mir heute ein Foto von dem, was du genau in dem Moment siehst, in dem du das hier liest.\nIch schick dir meins zurück."},
+ {p:"gondel",r:"Ich reise ohne Räder und ohne Flügel.\nIch hänge an einem einzigen Faden und komme trotzdem oben an.",k:"gutschein",t:"Massage",m:"Rücken, Nacken oder Füße – du entscheidest. Kein Zeitlimit, kein Gemecker."},
+ {p:"kapelle",r:"Ich bin klein und stehe allein über dem Dorf.\nGeweiht bin ich dem, der heute Nacht die Stiefel füllt.",k:"brief",t:"Nikolaus",m:"Der Nikolaus hat gecheckt: Du warst dieses Jahr sehr brav.\nFast immer. Ich hab ihm nichts verraten."},
+ {p:"viadukt",r:"Ich habe viele Bögen, aber noch nie einen Pfeil verschossen.\nÜber mich fährt nur, wer Schienen unter sich braucht.",k:"song",t:"Song des Tages",song:"Perfect",artist:"Ed Sheeran",m:"Hör ihn heute Abend mal mit Kopfhörern. Und denk an mich."},
+ {p:"gasthof",r:"In meiner Stube gibt es einen Tisch, an dem Fremde nicht sitzen dürfen.\nUnd auf meiner Karte steht ein Kaiser, der zerrissen wird.",k:"gutschein",t:"Ich koche für dich",m:"Dein Lieblingsessen. Ich kauf ein, ich koche, ich räum auf. Du musst nur hungrig sein."},
+ {p:"brunnen",r:"Ich gebe den ganzen Tag und werde trotzdem nie leer.\nIm Winter wächst mir manchmal ein Bart aus Eis.",k:"aufgabe",t:"Drei Dinge",m:"Schreib mir heute drei Dinge, die du an dir selbst magst.\nNicht an mir. An dir. Ich will sie lesen."},
+ {p:"saegewerk",r:"Ich drehe mich nur, weil der Bach es so will.\nAus dem, was im Wald steht, mache ich etwas Flaches.",k:"brief",t:"Danke",m:"Danke, dass du meine verrückten Pläne aushältst. Und dass du mir trotzdem sagst, wenn ich übertreibe."},
+ {p:"hochsitz",r:"Ich bin ein Zimmer auf Stelzen.\nWer in mir sitzt, ist ganz still und wartet auf Besuch, der nicht verabredet ist.",k:"gutschein",t:"Filmabend",m:"Du suchst den Film aus. Ich mecker nicht, ich schlaf nicht ein, und die Snacks besorg ich."},
+ {p:"markt",r:"Mich gibt es nur ein paar Wochen im Jahr.\nBei mir duftet es nach Nelken und Zimt, und die Tasse bekommst du nur gegen ein Versprechen zurück.",k:"gutschein",t:"Winterspaziergang",m:"Thermoskanne mit heißer Schokolade, Schnee unter den Füßen, nur wir zwei. Du suchst den Weg aus."},
+ {p:"bergstation",r:"Ich bin das Ende einer Reise, die in der Luft stattfindet.\nWer bei mir aussteigt, ist dem Himmel ein Stück näher als vorher.",k:"song",t:"Song des Tages",song:"Can't Help Falling in Love",artist:"Elvis Presley",m:"Ein Klassiker. Passt aber leider ziemlich genau."},
+ {p:"schlitten",r:"Hinauf geht es mühsam, hinunter in Sekunden.\nDie Spuren, die man in mir hinterlässt, laufen immer zu zweit nebeneinander.",k:"brief",t:"Bergfest",m:"14 Türchen gefunden, 10 noch versteckt.\nIch freu mich auf jeden einzelnen dieser Tage mit dir."},
+ {p:"heustadl",r:"Ich bin ein Haus für Gras, das nicht mehr wächst.\nIm Sommer werde ich voll, im Winter leer – und Fenster brauche ich keine.",k:"gutschein",t:"Handyfreier Abend",m:"Ein ganzer Abend, beide Handys im Schrank. Kein Scrollen, keine Nachrichten. Nur wir."},
+ {p:"wasserfall",r:"Im Sommer stürze ich, ohne mir je wehzutun.\nIm Winter stehe ich still und hänge als gläserner Vorhang am Fels.",k:"aufgabe",t:"Backtag",m:"Such ein Plätzchenrezept raus, das du schon immer mal backen wolltest.\nIch bring die Zutaten mit, wir backen zusammen."},
+ {p:"futter",r:"Hier wird im Winter für Gäste gedeckt, die nie bezahlen.\nSie haben vier Beine und kommen erst, wenn es dämmert.",k:"brief",t:"Für schlechte Tage",m:"Merk dir dieses Türchen für einen Tag, an dem's nicht läuft:\nIch bin auf deiner Seite. Immer."},
+ {p:"huette",r:"Halbe Strecke, ganzer Hunger.\nWer bei mir einkehrt, hat schon die Hälfte in den Beinen – und noch die Hälfte vor sich.",k:"song",t:"Song des Tages",song:"All of Me",artist:"John Legend",m:"Mehr muss ich dazu nicht sagen."},
+ {p:"bahnhof",r:"Bei mir sagt man Hallo und Tschüss, oft am selben Tag.\nIch selbst fahre nirgendwo hin.",k:"aufgabe",t:"Kleine Bitte",m:"Ruf mich heute an. Nicht schreiben – anrufen.\nIch will deine Stimme hören."},
+ {p:"maibaum",r:"Ich bin ein Baum ohne Wurzeln, ohne Nadeln und ohne Blätter.\nWer mich klaut, wird nicht bestraft – er bekommt Bier.",k:"gutschein",t:"Ja-Stunde",m:"Eine Stunde, in der ich zu allem Ja sage.\nIm Rahmen des Legalen. Und des Bezahlbaren."},
+ {p:"sonnenuhr",r:"An meiner Wand hängt eine Uhr, die nie aufgezogen wird.\nHeute hat sie so wenig zu tun wie an keinem anderen Tag des Jahres.",k:"brief",t:"Kürzester Tag",m:"Heute ist der kürzeste Tag des Jahres. Ab morgen wird's wieder heller.\nMit dir war's eh nie richtig dunkel."},
+ {p:"bauernhof",r:"Hier wohnen Mieter, die mit Milch bezahlen.\nIhr Zimmer liegt gleich neben dem der Vermieter.",k:"song",t:"Song des Tages",song:"All I Want for Christmas Is You",artist:"Mariah Carey",m:"Ja, der musste sein. Laut aufdrehen, mitsingen, keine Ausreden."},
+ {p:"gipfelkreuz",r:"Ich stehe dort, wo es nicht mehr höher geht.\nWer mich erreicht, schreibt sich in mein Buch.",k:"brief",t:"Morgen ist es so weit",m:"Morgen ist Heiligabend. Ich hab was für dich, an dem ich lange gesessen hab.\nMehr verrat ich nicht."},
+ {p:"christbaum",r:"Ich stehe draußen im Schnee und trage Lichter,\nobwohl mir niemand Geschenke drunterlegt. Heute Abend gehört der Platz mir.",k:"brief",t:"Frohe Weihnachten",m:"Das letzte Türchen. Das größte Geschenk ist nicht hier drin – das gibt's heute Abend persönlich.\nFrohe Weihnachten, Eva. Ich liebe dich."}
+];
+/* ---------- Szene ---------- */
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const WOOD="#5b3f2c",WOOD2="#6e4c34",PLASTER="#e9e3d8",ROOF="#352b27",SNOW="#f3f6fa",WIN="#ffc66b";
+const win=(x,y,w=9,h=11)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${WIN}" filter="url(#wg)"/>`;
+const snowRoof=(x,y,w,rise)=>`<polygon points="${x-w/2-11},${y} ${x},${y-rise} ${x+w/2+11},${y}" fill="${ROOF}"/><polygon points="${x-w/2-13},${y-1} ${x},${y-rise-6} ${x+w/2+13},${y-1} ${x+w/2+8},${y+2} ${x},${y-rise-1} ${x-w/2-8},${y+2}" fill="${SNOW}"/>`;
+const shadow=(x,y,w)=>`<ellipse cx="${x}" cy="${y+1}" rx="${w*.62}" ry="5" fill="#7d93ad" opacity=".35"/>`;
+const chalet=(x,y,w,h,plaster=.5)=>{const ph=h*plaster;let s=shadow(x,y,w)+`<rect x="${x-w/2}" y="${y-ph}" width="${w}" height="${ph}" fill="${PLASTER}"/><rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h-ph}" fill="${WOOD}"/><rect x="${x-w/2}" y="${y-ph-3}" width="${w}" height="3" fill="#3d2a1e"/>`;
+ const n=Math.max(2,Math.round(w/26));for(let i=0;i<n;i++){const wx=x-w/2+(i+.5)*w/n-4.5;s+=win(wx,y-ph+5)+win(wx,y-h+5)}
+ return s+`<rect x="${x-w/2}" y="${y-h}" width="${w*.5}" height="${h}" fill="#fff" opacity=".05"/>`+snowRoof(x,y-h,w,h*.42)};
+const fir=(x,y,s=1,c="#1f3245")=>`<polygon points="${x},${y-60*s} ${x-9*s},${y-44*s} ${x-5*s},${y-44*s} ${x-15*s},${y-28*s} ${x-8*s},${y-28*s} ${x-21*s},${y-9*s} ${x+21*s},${y-9*s} ${x+8*s},${y-28*s} ${x+15*s},${y-28*s} ${x+5*s},${y-44*s} ${x+9*s},${y-44*s}" fill="${c}"/><rect x="${x-2*s}" y="${y-9*s}" width="${4*s}" height="${9*s}" fill="#2a1d14"/><path d="M${x-9*s},${y-44*s} L${x-1*s},${y-50*s} M${x-15*s},${y-28*s} L${x-3*s},${y-35*s} M${x-21*s},${y-9*s} L${x-4*s},${y-17*s}" stroke="${SNOW}" stroke-width="${2.6*s}" stroke-linecap="round" opacity=".9"/>`;
+const P={
+ gipfelkreuz:{x:770,y:184,w:40,h:50,d:(x,y)=>`<rect x="${x-2}" y="${y-38}" width="4" height="38" fill="#4a3324"/><rect x="${x-11}" y="${y-30}" width="22" height="4" fill="#4a3324"/><path d="M${x-3},${y-38} h6" stroke="${SNOW}" stroke-width="2"/>`},
+ bergstation:{x:900,y:232,w:70,h:50,d:(x,y)=>`<rect x="${x-26}" y="${y-26}" width="52" height="26" fill="#8a96a4"/><rect x="${x-26}" y="${y-26}" width="26" height="26" fill="#fff" opacity=".08"/>${win(x-18,y-18,8,8)}${win(x-4,y-18,8,8)}${win(x+10,y-18,8,8)}<polygon points="${x-32},${y-26} ${x+32},${y-34} ${x+32},${y-28} ${x-32},${y-20}" fill="${SNOW}"/>`},
+ gondel:{x:757,y:400,w:40,h:46,d:(x,y)=>`<line x1="${x}" y1="${y-36}" x2="${x}" y2="${y-24}" stroke="#2a2a2a" stroke-width="2"/><rect x="${x-11}" y="${y-24}" width="22" height="20" rx="4" fill="#a5372b"/><rect x="${x-8}" y="${y-20}" width="16" height="8" rx="2" fill="${WIN}" opacity=".85"/>`},
+ huette:{x:585,y:352,w:62,h:56,d:(x,y)=>chalet(x,y,46,30,.35)+`<path d="M${x+12},${y-46} q-6,-10 2,-18 q8,-8 0,-16" stroke="#cfd8e2" stroke-width="3" fill="none" opacity=".6"/>`},
+ kapelle:{x:150,y:400,w:50,h:70,d:(x,y)=>shadow(x,y,34)+`<rect x="${x-14}" y="${y-24}" width="28" height="24" fill="${PLASTER}"/>${snowRoof(x,y-24,28,12)}<rect x="${x-5}" y="${y-56}" width="10" height="22" fill="${PLASTER}"/><polygon points="${x-7},${y-56} ${x},${y-70} ${x+7},${y-56}" fill="${ROOF}"/><polygon points="${x-6},${y-57} ${x},${y-69} ${x+1},${y-57}" fill="${SNOW}" opacity=".8"/>${win(x-3,y-16,6,9)}`},
+ wasserfall:{x:330,y:410,w:60,h:90,d:(x,y)=>`<polygon points="${x-34},${y} ${x-26},${y-80} ${x-6},${y-92} ${x+18},${y-84} ${x+32},${y}" fill="#3d4b5d"/><path d="M${x-10},${y-86} C${x-12},${y-50} ${x-14},${y-30} ${x-16},${y} L${x+10},${y} C${x+8},${y-30} ${x+8},${y-55} ${x+6},${y-86} Z" fill="url(#ice)"/>`+[-12,-6,0,5].map(o=>`<line x1="${x+o}" y1="${y-84}" x2="${x+o-2}" y2="${y-4}" stroke="#fff" stroke-width="1.2" opacity=".6"/>`).join("")},
+ hochsitz:{x:55,y:488,w:44,h:70,d:(x,y)=>`<path d="M${x-12},${y} L${x-8},${y-44} M${x+12},${y} L${x+8},${y-44} M${x-11},${y-16} L${x+11},${y-30}" stroke="#4a3324" stroke-width="3"/><rect x="${x-13}" y="${y-62}" width="26" height="20" fill="${WOOD2}"/><rect x="${x-6}" y="${y-56}" width="12" height="5" fill="#140e0a"/><polygon points="${x-17},${y-62} ${x},${y-70} ${x+17},${y-62}" fill="${SNOW}"/>`},
+ futter:{x:232,y:478,w:70,h:44,d:(x,y)=>`<rect x="${x-26}" y="${y-22}" width="18" height="16" fill="${WOOD2}"/><path d="M${x-28},${y-22} l11,-8 l11,8z" fill="${SNOW}"/><path d="M${x-24},${y-6} v6 M${x-12},${y-6} v6" stroke="#4a3324" stroke-width="2"/>`+[[x+2,y],[x+22,y+2]].map(([a,b],i)=>`<g fill="#3a2a20"><ellipse cx="${a}" cy="${b-12}" rx="9" ry="5"/><path d="M${a+6},${b-15} l5,-9 l3,1 l-3,8z"/><ellipse cx="${a+12}" cy="${b-25}" rx="3.5" ry="2.5"/><path d="M${a-6},${b-9} v9 M${a-2},${b-9} v9 M${a+4},${b-9} v9 M${a+7},${b-9} v9" stroke="#3a2a20" stroke-width="1.6"/></g>`).join("")},
+ schlitten:{x:455,y:432,w:60,h:50,d:(x,y)=>`<path d="M${x-24},${y-42} C${x-10},${y-26} ${x},${y-14} ${x+16},${y-4} M${x-18},${y-44} C${x-4},${y-28} ${x+6},${y-16} ${x+22},${y-6}" stroke="#c7d3e0" stroke-width="2" fill="none"/><path d="M${x+14},${y-2} h14 q4,0 4,-4" stroke="#2a2a2a" stroke-width="2" fill="none"/><rect x="${x+15}" y="${y-8}" width="14" height="4" fill="#a5372b"/>`},
+ heustadl:{x:612,y:480,w:44,h:40,d:(x,y)=>shadow(x,y,30)+`<rect x="${x-16}" y="${y-20}" width="32" height="20" fill="#4b3424"/>`+[-12,-6,0,6,12].map(o=>`<line x1="${x+o}" y1="${y-20}" x2="${x+o}" y2="${y}" stroke="#3a281b" stroke-width="1.5"/>`).join("")+snowRoof(x,y-20,32,10)},
+ viadukt:{x:890,y:450,w:200,h:60,d:(x,y)=>{let s=`<rect x="${x-100}" y="${y-44}" width="200" height="9" fill="#8a8f96"/><rect x="${x-100}" y="${y-46}" width="200" height="3" fill="${SNOW}"/>`;
+  for(let i=0;i<5;i++){const ax=x-100+i*40;s+=`<path d="M${ax},${y-35} h40 v35 h-6 a14,18 0 0 0 -28,0 h-6z" fill="#7a8089"/>`}
+  for(let i=0;i<4;i++)s+=`<rect x="${x-70+i*22}" y="${y-58}" width="20" height="12" rx="2" fill="#2b3442"/>${win(x-66+i*22,y-55,12,5)}`;return s}},
+ bahnhof:{x:870,y:565,w:100,h:60,d:(x,y)=>chalet(x,y,70,34,.55)+`<rect x="${x-60}" y="${y+2}" width="140" height="3" fill="#4a4f57"/><rect x="${x-60}" y="${y+8}" width="140" height="3" fill="#4a4f57"/><line x1="${x+46}" y1="${y}" x2="${x+46}" y2="${y-30}" stroke="#2a2a2a" stroke-width="2"/><circle cx="${x+46}" cy="${y-32}" r="3" fill="${WIN}" filter="url(#wg)"/>`},
+ bergsee:{x:720,y:630,w:190,h:56,d:(x,y)=>`<ellipse cx="${x}" cy="${y-20}" rx="92" ry="26" fill="url(#lake)"/><path d="M${x-60},${y-22} q30,-10 60,0 t60,0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".6"/><path d="M${x-30},${y-12} q20,-7 40,0" stroke="#fff" stroke-width="1" fill="none" opacity=".5"/>`},
+ bauernhof:{x:930,y:690,w:130,h:60,d:(x,y)=>chalet(x-28,y,62,38,.55)+`<rect x="${x+4}" y="${y-34}" width="54" height="34" fill="#4b3424"/><rect x="${x+20}" y="${y-22}" width="18" height="22" fill="#2e2016"/>${snowRoof(x+31,y-34,54,14)}`},
+ bruecke:{x:470,y:572,w:80,h:40,d:(x,y)=>`<rect x="${x-36}" y="${y-8}" width="72" height="8" fill="#4a3324"/><rect x="${x-34}" y="${y-22}" width="68" height="14" fill="${WOOD2}"/>`+[-24,-8,8].map(o=>`<rect x="${x+o}" y="${y-19}" width="10" height="7" fill="#1a120c"/>`).join("")+snowRoof(x,y-22,68,9)},
+ saegewerk:{x:395,y:512,w:70,h:56,d:(x,y)=>chalet(x-8,y,46,30,.0)+`<circle cx="${x+22}" cy="${y-10}" r="13" fill="none" stroke="#4a3324" stroke-width="3"/>`+[0,45,90,135].map(a=>`<line x1="${x+22}" y1="${y-23}" x2="${x+22}" y2="${y+3}" stroke="#4a3324" stroke-width="2" transform="rotate(${a} ${x+22} ${y-10})"/>`).join("")},
+ kirche:{x:290,y:575,w:90,h:140,d:(x,y)=>chalet(x-14,y,56,38,1).replace(/#ffc66b/g,"#ffd58a")+`<rect x="${x+16}" y="${y-100}" width="24" height="100" fill="${PLASTER}"/><rect x="${x+16}" y="${y-100}" width="12" height="100" fill="#fff" opacity=".08"/><circle cx="${x+28}" cy="${y-80}" r="6" fill="#f7f2e6" stroke="#7a6a4a" stroke-width="1.5"/>${win(x+25,y-62,6,10)}<path d="M${x+14},${y-100} C${x+10},${y-112} ${x+20},${y-118} ${x+28},${y-128} C${x+36},${y-118} ${x+46},${y-112} ${x+42},${y-100}Z" fill="#40604f"/><path d="M${x+18},${y-108} C${x+22},${y-116} ${x+26},${y-120} ${x+28},${y-126}" stroke="${SNOW}" stroke-width="3" fill="none"/><line x1="${x+28}" y1="${y-128}" x2="${x+28}" y2="${y-142}" stroke="#c9a24a" stroke-width="2"/><line x1="${x+24}" y1="${y-137}" x2="${x+32}" y2="${y-137}" stroke="#c9a24a" stroke-width="2"/>`},
+ baeckerei:{x:170,y:588,w:70,h:66,d:(x,y)=>chalet(x,y,56,36)+`<rect x="${x+12}" y="${y-58}" width="8" height="12" fill="#5a4a40"/><path d="M${x+16},${y-60} q-8,-10 2,-18 q10,-8 0,-18" stroke="#d5dde6" stroke-width="3.5" fill="none" opacity=".55"/><circle cx="${x-34}" cy="${y-22}" r="5" fill="none" stroke="#c9a24a" stroke-width="2"/>`},
+ sonnenuhr:{x:225,y:652,w:64,h:64,d:(x,y)=>chalet(x,y,52,42,1)+`<path d="M${x-12},${y-30} a12,12 0 0 0 24,0z" fill="#efd9a0"/>`+[-60,-30,0,30,60].map(a=>`<line x1="${x}" y1="${y-30}" x2="${x}" y2="${y-41}" stroke="#7a5a16" stroke-width="1" transform="rotate(${180+a} ${x} ${y-30})"/>`).join("")+`<line x1="${x}" y1="${y-30}" x2="${x+6}" y2="${y-24}" stroke="#2a2a2a" stroke-width="1.5"/>`},
+ maibaum:{x:362,y:620,w:30,h:100,d:(x,y)=>`<rect x="${x-2.5}" y="${y-92}" width="5" height="92" fill="#f4f6f9"/><line x1="${x}" y1="${y-92}" x2="${x}" y2="${y}" stroke="#3b6fb6" stroke-width="5" stroke-dasharray="7 7"/><circle cx="${x}" cy="${y-96}" r="6" fill="#2e4d3c"/>`+[ -76,-56,-36].map((o,i)=>`<rect x="${i%2?x+3:x-17}" y="${y+o}" width="14" height="8" fill="#f4f6f9"/><rect x="${i%2?x+5:x-15}" y="${y+o+2}" width="10" height="4" fill="#3b6fb6"/>`).join("")},
+ christbaum:{x:312,y:676,w:50,h:80,d:(x,y)=>fir(x,y,1.15,"#24402f")+[[-8,-20],[7,-28],[-4,-40],[9,-14],[-12,-12],[2,-52],[-6,-30]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="1.8" fill="#ffd27a" filter="url(#wg)"/>`).join("")+`<circle cx="${x}" cy="${y-70}" r="3" fill="${WIN}" filter="url(#wg)"/>`},
+ brunnen:{x:395,y:680,w:50,h:44,d:(x,y)=>shadow(x,y,30)+`<rect x="${x-18}" y="${y-14}" width="36" height="14" fill="#9aa3ad"/><rect x="${x-18}" y="${y-16}" width="36" height="3" fill="${SNOW}"/><rect x="${x-3}" y="${y-36}" width="6" height="22" fill="#7f8892"/><path d="M${x+3},${y-28} h8" stroke="#5b636c" stroke-width="2.5"/><path d="M${x+10},${y-26} v8 M${x+8},${y-26} v5 M${x+12},${y-26} v6" stroke="#cfe8f5" stroke-width="1.5"/>`},
+ gasthof:{x:560,y:700,w:110,h:70,d:(x,y)=>chalet(x,y,92,46)+`<line x1="${x-50}" y1="${y-30}" x2="${x-58}" y2="${y-30}" stroke="#2a2a2a" stroke-width="2"/><rect x="${x-64}" y="${y-28}" width="12" height="9" fill="#c9a24a"/>`},
+ markt:{x:95,y:662,w:64,h:50,d:(x,y)=>shadow(x,y,40)+`<rect x="${x-24}" y="${y-22}" width="48" height="22" fill="${WOOD}"/><rect x="${x-20}" y="${y-20}" width="40" height="10" fill="${WIN}" filter="url(#wg)" opacity=".9"/><path d="M${x-30},${y-22} L${x},${y-36} L${x+30},${y-22}z" fill="${ROOF}"/><path d="M${x-32},${y-23} L${x},${y-39} L${x+32},${y-23} L${x+26},${y-21} L${x},${y-33} L${x-26},${y-21}z" fill="${SNOW}"/><path d="M${x+4},${y-42} q-5,-8 1,-14" stroke="#e6ecf2" stroke-width="2" fill="none" opacity=".5"/>`}
+};
+const sky=`<rect width="1000" height="720" fill="url(#sky)"/>`+Array.from({length:70},()=>`<circle cx="${(rnd()*1000).toFixed(0)}" cy="${(rnd()*220).toFixed(0)}" r="${(rnd()*1.1+.3).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`).join("")+`<circle cx="130" cy="78" r="20" fill="#f6f1e2" filter="url(#mg)"/>`;
+const farPts="0,330 60,252 120,282 190,168 240,212 300,138 360,200 420,158 480,232 540,148 600,118 660,182 720,108 790,150 840,86 900,168 960,128 1000,180 1000,420 0,420";
+const midPts="0,440 70,350 150,372 230,290 300,338 350,310 430,380 500,312 560,336 640,262 700,232 770,182 830,240 900,222 960,292 1000,272 1000,520 0,520";
+const facets=(pts,col,op)=>{const a=pts.split(" ").slice(0,-2).map(p=>p.split(",").map(Number));let s="";for(let i=1;i<a.length-1;i++){if(a[i][1]<a[i-1][1]&&a[i][1]<a[i+1][1]){const[px,py]=a[i],[nx,ny]=a[i+1];s+=`<polygon points="${px},${py} ${nx},${ny} ${px+(nx-px)*.5},${py+170}" fill="${col}" opacity="${op}"/>`}}return s};
+const mountains=`<polygon points="${farPts}" fill="url(#far)"/><polygon points="${farPts}" fill="url(#cap1)"/>${facets(farPts,"#1a2a44",.22)}<rect y="300" width="1000" height="120" fill="url(#fog)"/>
+<polygon points="${midPts}" fill="url(#mid)"/><polygon points="${midPts}" fill="url(#cap2)"/>${facets(midPts,"#0f1b2e",.28)}`;
+const valley=`<path d="M0,500 C200,470 380,455 520,470 C700,490 860,470 1000,462 L1000,720 L0,720Z" fill="url(#snow)"/>`;
+const creek=`<path d="M318,412 C330,450 360,470 400,500 C440,530 455,560 470,575 C500,605 580,605 640,610 C680,612 700,610 720,612" stroke="#3e5875" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M318,412 C330,450 360,470 400,500 C440,530 455,560 470,575 C500,605 580,605 640,610" stroke="#8fb3d1" stroke-width="2" fill="none" opacity=".6"/>`;
+const cable=`<line x1="650" y1="520" x2="900" y2="220" stroke="#20242b" stroke-width="1.4"/><line x1="655" y1="522" x2="905" y2="222" stroke="#20242b" stroke-width="1"/><path d="M720,436 v30 M800,340 v34" stroke="#3a3f47" stroke-width="3"/><rect x="636" y="508" width="30" height="16" fill="#8a96a4"/><polygon points="632,508 668,504 668,509 632,512" fill="${SNOW}"/>`;
+const paths=`<path d="M100,672 C180,668 260,672 330,684 C420,690 500,700 620,705 M290,580 C300,620 310,650 312,676 M470,575 C520,640 545,670 560,700 M560,700 C680,690 780,680 880,690" stroke="#d3dde8" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>`;
+const blocked=(x,y)=>Object.values(P).some(p=>x>p.x-p.w/2-16&&x<p.x+p.w/2+16&&y>p.y-p.h-10&&y<p.y+22)||((x-720)**2/110**2+(y-612)**2/40**2<1);
+let forest="";
+for(let i=0;i<420;i++){const x=rnd()*1010-5,y=380+rnd()*130;const ridge=y;if(blocked(x,y))continue;if(y>470&&rnd()<.6)continue;if(x>560&&x<660&&y>500)continue;
+ forest+=fir(x,y,.45+((y-380)/130)*.45+rnd()*.15,rnd()<.5?"#1c2e40":"#22374b")}
+for(let i=0;i<60;i++){const x=rnd()*1000,y=500+rnd()*210;if(blocked(x,y)||(x>140&&x<620&&y>540))continue;forest+=fir(x,y,.8+rnd()*.35)}
+const flakes=Array.from({length:90},()=>`<circle cx="${(rnd()*1000).toFixed(0)}" cy="${(rnd()*720).toFixed(0)}" r="${(rnd()*1.4+.5).toFixed(1)}" fill="#fff" opacity="${(rnd()*.5+.35).toFixed(2)}"/>`).join("");
+const defs=`<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1830"/><stop offset=".35" stop-color="#22385c"/><stop offset=".55" stop-color="#5b7497"/><stop offset=".7" stop-color="#a9b9cf"/></linearGradient>
+<linearGradient id="far" gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="420"><stop offset="0" stop-color="#b9c6d8"/><stop offset="1" stop-color="#6f83a1"/></linearGradient>
+<linearGradient id="cap1" gradientUnits="userSpaceOnUse" x1="0" y1="85" x2="0" y2="300"><stop offset="0" stop-color="#f4f7fb"/><stop offset=".55" stop-color="#e3eaf3" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="mid" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="0" y2="520"><stop offset="0" stop-color="#7e93b0"/><stop offset="1" stop-color="#3a4d68"/></linearGradient>
+<linearGradient id="cap2" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="0" y2="420"><stop offset="0" stop-color="#eef3f9"/><stop offset=".5" stop-color="#dfe7f1" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4d1e1" stop-opacity="0"/><stop offset=".6" stop-color="#c4d1e1" stop-opacity=".45"/><stop offset="1" stop-color="#c4d1e1" stop-opacity="0"/></linearGradient>
+<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="460" x2="0" y2="720"><stop offset="0" stop-color="#c9d6e5"/><stop offset=".4" stop-color="#e8eef5"/><stop offset="1" stop-color="#f7f9fc"/></linearGradient>
+<linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9eb8d0"/><stop offset="1" stop-color="#cfdeeb"/></linearGradient>
+<linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f5fc"/><stop offset="1" stop-color="#9cc3de"/></linearGradient>
+<radialGradient id="gold"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient>
+<filter id="wg" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="mg" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>`;
+const LBL={gipfelkreuz:"Gipfelkreuz",bergstation:"Bergstation",gondel:"Gondel",huette:"Berghütte",kapelle:"Kapelle",wasserfall:"Wasserfall",hochsitz:"Hochsitz",futter:"Futterstelle",schlitten:"Schlittenhang",heustadl:"Heustadl",viadukt:"Viadukt",bahnhof:"Bahnhof",bergsee:"Bergsee",bauernhof:"Bauernhof",bruecke:"Holzbrücke",saegewerk:"Sägewerk",kirche:"Kirche",baeckerei:"Bäckerei",sonnenuhr:"Sonnenuhrhaus",maibaum:"Maibaum",christbaum:"Christbaum",brunnen:"Brunnen",gasthof:"Gasthof",markt:"Marktstand"};
+const dayOf=id=>DAYS.findIndex(d=>d.p===id)+1;
+const doorSvg=id=>{const p=P[id],n=dayOf(id);return `<g class="door" id="door-${id}"><rect x="${p.x-9}" y="${p.y-p.h-22}" width="18" height="24" rx="3" fill="#d6ad52" stroke="#8a6a22" stroke-width="1.2"/><circle cx="${p.x+5}" cy="${p.y-p.h-9}" r="1.5" fill="#5a4310"/><text x="${p.x}" y="${p.y-p.h-26}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" stroke="#1b2536" stroke-width="3" paint-order="stroke" font-family="Nunito Sans">${n}</text></g>`};
+const map=document.getElementById("map");
+map.innerHTML=defs+sky+mountains+valley+creek+cable+paths+forest+
+ Object.entries(P).map(([id,p])=>`<g class="pl" data-id="${id}" tabindex="0" role="button" aria-label="Ort im Dorf"><circle class="glow" id="glow-${id}" cx="${p.x}" cy="${p.y-p.h/2}" r="${Math.max(p.w,p.h)*.75}" fill="url(#gold)"/><rect class="hit" x="${p.x-p.w/2}" y="${p.y-p.h}" width="${p.w}" height="${p.h+10}"/>${p.d(p.x,p.y)}<text class="lab" x="${p.x}" y="${p.y+13}" text-anchor="middle">${LBL[id]}</text></g>`).join("")+
+ `<g id="doors"></g><g pointer-events="none">${flakes}</g>`;
+/* ---------- Logik ---------- */
+const NAMES={gipfelkreuz:"das Gipfelkreuz",bergstation:"die Bergstation",gondel:"die Gondel",huette:"die Berghütte",kapelle:"die Kapelle",wasserfall:"der gefrorene Wasserfall",hochsitz:"der Hochsitz",futter:"die Futterstelle",schlitten:"der Schlittenhang",heustadl:"der Heustadl",viadukt:"das Viadukt",bahnhof:"der Bahnhof",bergsee:"der Bergsee",bauernhof:"der Bauernhof",bruecke:"die Holzbrücke",saegewerk:"das Sägewerk",kirche:"die Kirche",baeckerei:"die Bäckerei",sonnenuhr:"das Haus mit der Sonnenuhr",maibaum:"der Maibaum",christbaum:"der Christbaum",brunnen:"der Dorfbrunnen",gasthof:"der Gasthof",markt:"der Marktstand"};
+const preview=location.hash==="#vorschau";
+if(preview)document.body.classList.add("isPreview");
+const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date());
+const g=k=>+parts.find(p=>p.type===k).value;
+const Y=g("year"),M=g("month"),D=g("day");
+const today=preview?24:(Y>2026?24:(Y===2026&&M===12?Math.min(D,24):0));
+let found=[];try{found=JSON.parse(localStorage.getItem("eva-berge")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("eva-berge",JSON.stringify(found))}catch(e){}};
+let sel=0,wrong=0,hl=0;
+const $=id=>document.getElementById(id);
+const drawDoors=popId=>{$("doors").innerHTML=found.map(n=>doorSvg(DAYS[n-1].p)).join("");if(popId){const el=$("door-"+popId);el&&el.classList.add("pop")}};
+const openDays=()=>{const o=[];for(let n=1;n<=today;n++)if(!found.includes(n))o.push(n);return o};
+const render=()=>{
+ const o=openDays();$("count").textContent=`${found.length} von 24 gefunden`;$("hintb").hidden=true;wrong=0;hl=0;map.classList.remove("showlab");$("hintb").textContent="Tipp anzeigen";
+ if(today===0){$("rday").textContent="Noch ein bisschen Geduld";$("rtext").textContent="Am 1. Dezember taucht hier das erste Rätsel auf.";$("open").innerHTML="";return}
+ if(!o.length){sel=0;$("rday").textContent=found.length===24?"Alle 24 gefunden":`Für heute alles gefunden`;
+  $("rtext").textContent=found.length===24?"Du hast das ganze Dorf durchsucht. Frohe Weihnachten.":"Morgen früh wartet das nächste Rätsel.";$("open").innerHTML="";return}
+ $("hintb").hidden=false;
+ if(!o.includes(sel)){const t=preview&&Y===2026&&M===12&&D<=24?D:today;sel=o.includes(t)?t:o[0]}
+ $("rday").textContent=`Rätsel für den ${sel}. Dezember`;$("rtext").textContent=DAYS[sel-1].r;
+ $("open").innerHTML=o.length>1?o.map(n=>`<button class="chip" data-n="${n}" aria-pressed="${n===sel}">${n}. Dez</button>`).join(""):"";
+};
+const hintFor=n=>{const p=P[DAYS[n-1].p];const h=p.x<333?"im linken Drittel":p.x<666?"in der Mitte":"im rechten Drittel";const v=p.y<300?"ganz oben in den Bergen":p.y<520?"am Hang oder Waldrand":"unten im Tal";return `Tipp: Such ${h} des Bildes, ${v}.`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KL={brief:"Brief",gutschein:"Gutschein",song:"Song des Tages",aufgabe:"Aufgabe"};
+const show=n=>{const d=DAYS[n-1];let body="";
+ if(d.k==="gutschein")body=`<div class="ticket"><h2 id="ct">${esc(d.t)}</h2><p class="tx">${esc(d.m)}</p><small>Einzulösen bei Julius · gültig bis 31.03.2027 · Screenshot genügt</small></div>`;
+ else if(d.k==="song")body=`<h2 id="ct">${esc(d.t)}</h2><div class="song"><div class="disc"></div><div><b>${esc(d.song)}</b><span>${esc(d.artist)}</span></div></div><a class="btn" href="https://open.spotify.com/search/${encodeURIComponent(d.song+" "+d.artist)}" target="_blank" rel="noopener">Auf Spotify anhören</a><p class="tx">${esc(d.m)}</p>`;
+ else body=`<h2 id="ct">${esc(d.t)}</h2><p class="tx">${esc(d.m)}</p>`;
+ $("card").innerHTML=`<span class="kind">${KL[d.k]}</span><p class="d">${n}. Dezember</p>${d.img?`<img src="${esc(d.img)}" alt="">`:""}${body}<div class="foot"><button class="close" id="cx">Zumachen</button><span class="sign">– J.</span></div>`;
+ $("cx").addEventListener("click",hide);$("veil").classList.add("show");$("cx").focus()};
+const hide=()=>$("veil").classList.remove("show");
+const tap=el=>{
+ const id=el.dataset.id,n=dayOf(id);
+ if(found.includes(n)){show(n);return}
+ if(n<=today&&n===sel){found.push(n);save();drawDoors(id);$("msg").textContent="";
+  const gl=$("glow-"+id);gl.classList.remove("on");void gl.getBBox();gl.classList.add("on");
+  setTimeout(()=>{show(n);render()},matchMedia("(prefers-reduced-motion:reduce)").matches?0:800);return}
+ if(n<=today&&openDays().includes(n)){$("msg").textContent=`Hier ist tatsächlich ein Türchen – aber es gehört zum Rätsel vom ${n}. Dezember.`;return}
+ wrong++;const nm=NAMES[id];$("msg").textContent=`Das ist ${nm}. Hier ist nichts versteckt.`;
+ el.classList.remove("wrong");void el.getBBox();el.classList.add("wrong");
+};
+map.addEventListener("click",e=>{const el=e.target.closest(".pl");if(el)tap(el)});
+map.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("pl")){e.preventDefault();tap(e.target)}});
+$("open").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;sel=+b.dataset.n;$("msg").textContent="";render()});
+$("hintb").addEventListener("click",()=>{hl++;
+ if(hl===1){map.classList.add("showlab");$("msg").textContent="Die Namen der Orte sind jetzt eingeblendet.";$("hintb").textContent="Noch ein Tipp"}
+ else if(hl===2){$("msg").textContent=hintFor(sel);$("hintb").textContent="Letzter Tipp"}
+ else{$("msg").textContent="Schau mal, wo es gerade leuchtet.";const gl=$("glow-"+DAYS[sel-1].p);gl.classList.remove("on");void gl.getBBox();gl.classList.add("on");$("hintb").hidden=true}});
+$("veil").addEventListener("click",e=>{if(e.target.id==="veil")hide()});
+addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
+drawDoors();render();
+}
+</script>
+</body>
+</html>
